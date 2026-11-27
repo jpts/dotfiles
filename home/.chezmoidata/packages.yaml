@@ -25,6 +25,7 @@ packages:
   - name: shellcheck
   - name: python3
   - name: poetry
+    almalinux: none
     amzn: none
   - name: python3-rich
   - name: python3-setuptools
@@ -35,15 +36,18 @@ packages:
   - name: golang
   - name: gopls
     amzn: none
+    almalinux: golang-x-tools-gopls
   - name: gh
   - name: ipcalc
     like_debian: ipcalc-ng
   - name: python3-lsp-server
     like_debian: python3-pylsp
     amzn: none
+    almalinux: none
   - name: python3-lsp-black
     like_debian: python3-pylsp-black
     amzn: none
+    almalinux: none
   - name: python3-pylsp-isort
     like_redhat: none
   - name: perl-CGI
