@@ -26,7 +26,7 @@ set -eufo pipefail
 {{- if eq $flavor "redhat" }}
 {{- range (get .repos $flavor) }}
 if [ ! -f /etc/yum.repos.d/{{ .name }}* ]; then
-{{ $sudo }} yum-config-manager --add-repo {{ .url }}
+{{ $sudo }} dnf config-manager --add-repo {{ .url }}
 fi
 {{- end }}
 {{ $sudo }} dnf update -y
