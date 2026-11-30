@@ -1,10 +1,6 @@
 # zsh keybindings
 bindkey -v
 
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
-bindkey '^R'   history-incremental-search-backward
-
 bindkey '^ ' autosuggest-accept
 #bindkey 'autosuggest-execute
 
