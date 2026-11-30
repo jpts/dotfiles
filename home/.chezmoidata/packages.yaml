@@ -9,6 +9,8 @@ packages:
   - name: git
   - name: git-lfs
   - name: curl
+  - name: util-linux
+    like_redhat: util-linux-user
   - name: neovim
   - name: nodejs
   - name: npm
