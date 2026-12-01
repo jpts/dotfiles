@@ -24,6 +24,8 @@ GIT_BRANCH=$(echo "$PAYLOAD" | jq -r '
 ' 2>/dev/null)
 
 CWD=$(echo "$PAYLOAD" | jq -r '
+  .workspace.current_dir //
+  .cwd //
   .workspace.cwd //
   .workspace.path //
   ""
@@ -58,7 +60,7 @@ CTX_PCT=$(echo "$PAYLOAD" | jq -r '
     ((1.0 - (.context_window.remaining_fraction | tonumber)) * 100)
   else
     0
-  fi
+  end
 ' 2>/dev/null)
 
 # Handle float decimals safely in Bash
@@ -66,8 +68,9 @@ CTX_PCT_INT=$(printf "%.0f" "$CTX_PCT" 2>/dev/null || echo "0")
 
 # Format a clean context window progress bar
 # 10 character progress bar (1 block per 10%)
-BAR_FILLED=$((CTX_PCT_INT / 10))
-BAR_EMPTY=$((10 - BAR_FILLED))
+BAR_FILLED_TEN=$((CTX_PCT_INT / 10))
+BAR_FILLED_ONE=$((CTX_PCT_INT % 10))
+BAR_EMPTY=$((10 - BAR_FILLED_TEN - 1))
 
 # Set progress bar color based on usage thresholds
 if [ "$CTX_PCT_INT" -lt 50 ]; then
@@ -79,7 +82,14 @@ else
 fi
 
 PROGRESS_BAR=""
-for ((i = 0; i < BAR_FILLED; i++)); do PROGRESS_BAR="${PROGRESS_BAR}█"; done
+for ((i = 0; i < BAR_FILLED_TEN; i++)); do PROGRESS_BAR="${PROGRESS_BAR}█"; done
+if ((BAR_FILLED_ONE >= 7)); then
+  PROGRESS_BAR="${PROGRESS_BAR}▓"
+elif ((BAR_FILLED_ONE >= 4)); then
+  PROGRESS_BAR="${PROGRESS_BAR}▒"
+elif ((CTX_PCT_INT != 100)); then
+  PROGRESS_BAR="${PROGRESS_BAR}░"
+fi
 for ((i = 0; i < BAR_EMPTY; i++)); do PROGRESS_BAR="${PROGRESS_BAR}░"; done
 
 # Color Codes
@@ -91,7 +101,7 @@ printf "${COLOR_TAG}%s${COLOR_RESET} | 󰿗 ${COLOR_TAG}%s${COLOR_RESET} |  $
   "$MODEL_NAME" "$EFFORT" "$PROGRESS_BAR"
 
 if [ -n "$GIT_BRANCH" ]; then
-  printf "󰉋 %s |  ${COLOR_BRANCH}%s${COLOR_RESET}" "$GIT_BRANCH" "$CWD"
+  printf "󰉋 %s |  ${COLOR_BRANCH}%s${COLOR_RESET}" "$CWD" "$GIT_BRANCH"
 else
   printf "󰉋 %s" "$CWD"
 fi
