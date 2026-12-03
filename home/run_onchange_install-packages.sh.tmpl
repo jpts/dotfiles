@@ -1,3 +1,4 @@
+{{- if eq .chezmoi.os "linux" -}}
 #!/usr/bin/env bash
 
 set -eufo pipefail
@@ -42,4 +43,5 @@ fi
 {{- else if eq $flavor "alpine" }}
 {{ $sudo }} apk add {{ $pkgs | join " " }}
 
+{{- end }}
 {{- end }}
