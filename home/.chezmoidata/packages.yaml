@@ -26,7 +26,7 @@ packages:
   - name: socat
   - name: shellcheck
   - name: python3
-  - name: poetry
+  - name: python3-poetry
     almalinux: none
     amzn: none
   - name: python3-rich
