@@ -25,12 +25,20 @@ set -eufo pipefail
 
 # Install repos
 {{- if eq $flavor "redhat" }}
-{{- range (get .repos $flavor) }}
-if [ ! -f /etc/yum.repos.d/{{ .name }}* ]; then
-{{ $sudo }} dnf config-manager --add-repo {{ .url }}
-fi
+
+{{- range (get .repos "redhat") }}
+if [[ $(compgen -G "/etc/yum.repos.d/{{ .name }}*") == "" ]]; then
+{{- if lookPath "dnf5" }}
+{{ $sudo }} dnf5 config-manager addrepo --from-repofile={{ .url }}
+{{- else if lookPath "dnf4" }}
+{{ $sudo }} dnf install dnf-plugins-core -y
+{{ $sudo }} dnf4 config-manager --add-repo {{ .url }}
+{{- else }}
+{{ $sudo }} curl -L {{ .url }} -o /etc/yum.repos.d/{{ .name }}.repo
 {{- end }}
-{{ $sudo }} dnf update -y
+fi
+{{ $sudo }} dnf makecache --disablerepo=* --enablerepo={{ .name }}*
+{{- end }}
 {{- end }}
 
 # Install packages
