@@ -48,3 +48,11 @@ binaries:
     stripComponents: 1
     arch:
       darwin-arm64: "0ba10e897e0496412cd86eacaed4ed554c97ddc29bc5c709d28faa5eaaa2222c"
+  yq:
+    repo: mikefarah/yq
+    version: v4.54.3
+    asset_pattern: yq_OS_ARCH.tar.gz
+    path: ./yq_OS_ARCH
+    distro_filter: like_debian
+    arch:
+      linux-amd64: "09a25baa0e136b8633949e03117fc82cb9e50d10910f988ef17a1305539ebce4"

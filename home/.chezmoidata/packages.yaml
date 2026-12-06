@@ -16,6 +16,8 @@ packages:
   - name: npm
   - name: yarnpkg
   - name: jq
+  - name: yq
+    like_debian: none
   - name: fzf
   - name: ripgrep
   - name: htop
