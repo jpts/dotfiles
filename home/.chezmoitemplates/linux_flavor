@@ -1,0 +1,7 @@
+{{- $flavor := "" }}
+{{- range $k, $v := .flavors }}
+{{- if has $.chezmoi.osRelease.id $v }}
+{{- $k }}
+{{- break -}}
+{{- end -}}
+{{- end -}}

@@ -8,12 +8,7 @@ set -eufo pipefail
 {{-   $sudo = "" }}
 {{- end }}
 
-{{- $flavor := "" }}
-{{- range $k, $v := $.flavors }}
-{{- if has $.chezmoi.osRelease.id $v }}
-{{- $flavor = $k }}
-{{- end }}
-{{- end }}
+{{- $flavor := (includeTemplate "linux_flavor" . ) -}}
 
 {{- $pkgs := list }}
 {{- range .packages }}
