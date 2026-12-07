@@ -4,22 +4,52 @@
 {{- end -}}
 {{- $osarch := printf "%s-%s" .chezmoi.os .chezmoi.arch -}}
 
+{{- /* form = desktop | laptop | server | vm | container */ -}}
+{{- $machine_form := "desktop" }}
+{{- if eq .chezmoi.os "linux" }}
+{{-   $is_container:= (or (lstat "/run/.containerenv") (lstat "/.dockerenv")) | not | not -}}
+{{-   if $is_container }}
+{{-     $machine_form = "container" }}
+{{-   else }}
+{{-     $machine_form = (output "hostnamectl" "--json=short" | mustFromJson).Chassis }}
+{{-   end }}
+{{- end }}
+
+{{- $virtual := false -}}
+{{- $ephemeral := false -}}
 {{- $dev_machine := true -}}
+
+{{- if has $machine_form (list "vm" "container") -}}
+{{-   $virtual = true }}
+{{- end -}}
+
+{{- if eq $machine_form "vm" -}}
+{{-   $ephemeral = promptBoolOnce . "ephemeral" "Is this vm ephemeral?" }}
+{{- end -}}
+
+{{- if eq $machine_form "container" }}
+{{-   $dev_machine = false -}}
+{{-   $ephemeral = true -}}
+{{- else }}
+{{-   $dev_machine = promptBoolOnce . "dev_machine" "Install dev tools on this machine?" -}}
+{{- end }}
 
 {{- $choices := list "personal" "work" -}}
 {{- $machine_type := promptChoiceOnce . "machine_type" "What type of machine are you on" $choices -}}
-{{- if eq $machine_type "work" -}}
-{{- $dev_machine = promptBoolOnce . "dev_machine" "Is this a dev machine?" -}}
-{{- end -}}
+
 
 sourceDir: ~/git/github/dotfiles-public
 
 data:
   osid: {{ $osid | quote }}
   osarch: {{ $osarch | quote }}
-  uarch: {{ .chezmoi.arch | replace "amd" "x86_" }}
+  uarch: {{ .chezmoi.arch | replace "amd" "x86_" | quote }}
   machine_type: {{ $machine_type | quote }}
+  machine_form: {{ $machine_form | quote }}
   dev_machine: {{ $dev_machine }}
+  virtual_machine: {{ $virtual }}
+  ephemeral_machine: {{ $ephemeral }}
+  remote_machine: {{ has $machine_form (list "vm" "server") }}
 
 gitHub:
   refreshPeriod: 3h
