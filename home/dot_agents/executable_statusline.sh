@@ -14,7 +14,16 @@ MODEL_NAME=$(echo "$PAYLOAD" | jq -r '
   "Unknown Model"
 ' 2>/dev/null)
 
-EFFORT=$(echo "$PAYLOAD" | jq -r '.effort.level // empty')
+EFFORT=$(echo "$PAYLOAD" | jq -r '.effort.level // .model.effort // empty')
+
+MODEL_NAME_CLEAN="$MODEL_NAME"
+if [ -n "$EFFORT" ]; then
+  shopt -s nocasematch
+  if [[ "$MODEL_NAME_CLEAN" =~ ^(.*[^[:space:]])[[:space:]]*(\("${EFFORT}"\)|\["${EFFORT}"\])[[:space:]]*$ ]]; then
+    MODEL_NAME_CLEAN="${BASH_REMATCH[1]}"
+  fi
+  shopt -u nocasematch
+fi
 
 # Extract Git Branch (looking across all schemas)
 GIT_BRANCH=$(echo "$PAYLOAD" | jq -r '
@@ -98,7 +107,7 @@ COLOR_TAG="\033[1;36m"  # Cyan bold
 COLOR_BRANCH="\033[35m" # Magenta
 
 printf "${COLOR_TAG}%s${COLOR_RESET} | 󰿗 ${COLOR_TAG}%s${COLOR_RESET} |  ${COLOR_BAR}%s${COLOR_RESET}\n" \
-  "$MODEL_NAME" "$EFFORT" "$PROGRESS_BAR"
+  "$MODEL_NAME_CLEAN" "$EFFORT" "$PROGRESS_BAR"
 
 if [ -n "$GIT_BRANCH" ]; then
   printf "󰉋 %s |  ${COLOR_BRANCH}%s${COLOR_RESET}" "$CWD" "$GIT_BRANCH"
