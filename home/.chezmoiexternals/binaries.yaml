@@ -3,7 +3,7 @@
 
 {{- range $k, $v := .binaries}}
 
-{{- if and (has "distro_filter" (.|keys)) (not (or (eq .distro_filter $.chezmoi.osRelease.id) (eq .distro_filter (printf "like_%s" $flavor )))) -}}
+{{- if and (has "distro_filter" (.|keys)) (not (or (eq .distro_filter (get $.chezmoi.osRelease "id")) (eq .distro_filter (printf "like_%s" $flavor )))) -}}
 {{- continue -}}
 {{- end -}}
 

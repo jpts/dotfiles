@@ -1,6 +1,7 @@
 {{- $flavor := "" }}
+{{- $release_id := eq .chezmoi.os "linux" | ternary (get $.chezmoi.osRelease "id") $.chezmoi.os }}
 {{- range $k, $v := .flavors }}
-{{- if has $.chezmoi.osRelease.id $v }}
+{{- if has $release_id $v }}
 {{- $k }}
 {{- break -}}
 {{- end -}}
