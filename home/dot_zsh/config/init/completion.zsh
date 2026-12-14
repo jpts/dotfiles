@@ -94,25 +94,6 @@ zstyle ':completion:*:history-words' menu yes
 # Environmental Variables
 zstyle ':completion::*:(-command-|export):*' fake-parameters ${${${_comps[(I)-value-*]#*,}%%,*}:#-*-}
 
-# Populate hostname completion.
-zstyle -e ':completion:*:hosts' hosts 'reply=(
-  ${=${=${=${${(f)"$(cat {/etc/ssh/ssh_,~/.ssh/}known_hosts(|2)(N) 2>/dev/null)"}%%[#| ]*}//\]:[0-9]*/ }//,/ }//\[/ }
-  ${=${${${${(@M)${(f)"$(cat ~/.ssh/config 2>/dev/null)"}:#Host *}#Host }:#*\**}:#*\?*}}
-)'
-
-# Don't complete uninteresting users...
-zstyle ':completion:*:*:*:users' ignored-patterns \
-  adm amanda apache avahi beaglidx bin cacti canna clamav daemon \
-  dbus distcache dovecot fax ftp games gdm gkrellmd gopher \
-  hacluster haldaemon halt hsqldb ident junkbust ldap lp mail \
-  mailman mailnull mldonkey mysql nagios \
-  named netdump news nfsnobody nobody nscd ntp nut nx openvpn \
-  operator pcap postfix postgres privoxy pulse pvm quagga radvd \
-  rpc rpcuser rpm shutdown squid sshd sync uucp vcsa xfs '_*'
-
-# ... unless we really want to.
-zstyle '*' single-ignored show
-
 # Ignore multiple entries.
 zstyle ':completion:*:(rm|kill|diff):*' ignore-line other
 zstyle ':completion:*:rm:*' file-patterns '*:all-files'
@@ -134,11 +115,31 @@ zstyle ':completion:*:*:mpg321:*' file-patterns '*.(mp3|MP3):mp3\ files *(-/):di
 zstyle ':completion:*:*:ogg123:*' file-patterns '*.(ogg|OGG|flac):ogg\ files *(-/):directories'
 zstyle ':completion:*:*:mocp:*' file-patterns '*.(wav|WAV|mp3|MP3|ogg|OGG|flac):ogg\ files *(-/):directories'
 
-# Mutt
-if [[ -s "$HOME/.mutt/aliases" ]]; then
-  zstyle ':completion:*:*:mutt:*' menu yes select
-  zstyle ':completion:*:mutt:*' users ${${${(f)"$(<"$HOME/.mutt/aliases")"}#alias[[:space:]]}%%[[:space:]]*}
+# Parse ~/.ssh/config.d/ for users/hosts
+typeset -A ssh_hosts
+typeset -A ssh_users
+typeset -a ssh_configs=( ~/.ssh/config )
+if [[ -d ~/.ssh/config.d ]]; then
+  # Use N (NULL_GLOB) doesn't throw an error if the directory is empty
+  ssh_configs+=( ~/.ssh/config.d/*(N) )
 fi
+
+for ssh_file in "${ssh_configs[@]}"; do
+  if [[ -r "$ssh_file" ]]; then
+    for host in ${${${(@M)${(f)"$(<"$ssh_file")"}:#Host *}#Host }:#*[*?]*}; do
+      ssh_hosts[$host]=1
+    done
+    for user in ${${(@M)${(f)"$(<"$ssh_file")"}:#[[:space:]]#User *}#[[:space:]]#User }; do
+      ssh_users[$user]=1
+    done
+  fi
+done
+
+typeset -a system_hosts=()
+if [[ -r /etc/hosts ]]; then
+  system_hosts+=(${${(f)"$(</etc/hosts)"}%%[#[:space:]]*})
+fi
+zstyle ':completion:*:hosts' hosts ${(k)ssh_hosts} $system_hosts
 
 # SSH/SCP/RSYNC
 zstyle ':completion:*:(scp|rsync):*' tag-order 'hosts:-host:host hosts:-domain:domain hosts:-ipaddr:ip\ address *'
@@ -148,7 +149,12 @@ zstyle ':completion:*:ssh:*' group-order users hosts-domain hosts-host users hos
 zstyle ':completion:*:(ssh|scp|rsync):*:hosts-host' ignored-patterns '*(.|:)*' loopback ip6-loopback localhost ip6-localhost broadcasthost
 zstyle ':completion:*:(ssh|scp|rsync):*:hosts-domain' ignored-patterns '<->.<->.<->.<->' '^[-[:alnum:]]##(.[-[:alnum:]]##)##' '*@*'
 zstyle ':completion:*:(ssh|scp|rsync):*:hosts-ipaddr' ignored-patterns '^(<->.<->.<->.<->|(|::)([[:xdigit:].]##:(#c,2))##(|%*))' '127.0.0.<->' '255.255.255.255' '::1' 'fe80::*'
+zstyle ':completion:*:(ssh|scp|rsync):*:*' users $USER jpts root ec2-user ubuntu ${(k)ssh_users}
+zstyle ':completion:*:*:scp:*' argument-rest '--'
+zstyle ':completion:*:(scp|sftp|rsync):*' connection-sharing yes
 
 # Docker
 zstyle ':completion:*:*:docker:*' option-stacking yes
 zstyle ':completion:*:*:docker-*:*' option-stacking yes
+
+unset ssh_hosts ssh_users ssh_configs system_hosts ssh_file host user
