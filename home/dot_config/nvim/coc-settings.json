@@ -16,6 +16,15 @@
     "json",
     "terraform"
   ],
+  "json.schemaDownload.trustedDomains": {
+    "https://schemastore.org/*": true,
+    "https://antigravity.google/schemas/*": true
+  },
+  "json.validate.enable": true,
+  "json.schemaDownload.enable": true,
+  "json.validate.comments": "warning",
+  "json.validate.schemaValidation": "warning",
+  "json.validate.schemaRequest": "error",
   "editor.codeActionsOnSave": {
     "source.organizeImports": true
   },
